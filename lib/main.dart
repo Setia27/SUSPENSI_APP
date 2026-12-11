@@ -11,7 +11,7 @@ class DispenApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'E-Dispensasi Siswa - SMAN 1 Lembang',
+      title: 'SUSPENSI - SMAN 1 Lembang',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E3A8A)),
