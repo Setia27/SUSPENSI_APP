@@ -50840,7 +50840,7 @@ B.an1.prototype={}
 B.atq.prototype={}
 B.QL.prototype={
 L(a){var s=null
-return new B.Fb(A.VK,"E-Dispensasi Siswa - SMAN 1 Lembang",B.zn(s,B.aQm(A.bi,s,s,A.dN),!0),!1,s)}}
+return new B.Fb(A.VK,"SUSPENSI - SMAN 1 Lembang",B.zn(s,B.aQm(A.bi,s,s,A.dN),!0),!1,s)}}
 B.f0.prototype={
 jG(){var s=this
 return B.an(["nama",s.a,"nisn",s.b,"nis",s.c,"kelas",s.d],t.N,t.z)}}
