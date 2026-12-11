@@ -9,6 +9,7 @@ import '../widgets/dialog_edit_pengajuan.dart';
 import '../widgets/dialog_nomor_cetak.dart';
 import '../widgets/kartu_pengajuan_dispen.dart';
 import '../widgets/lebah_loading_dialog.dart';
+import '../widgets/filter_status_dispen.dart';
 
 class AdminDispenPage extends StatefulWidget {
   const AdminDispenPage({super.key});
@@ -20,6 +21,14 @@ class AdminDispenPage extends StatefulWidget {
 class _AdminDispenPageState extends State<AdminDispenPage> {
   List<PengajuanDispenModel> _daftarPengajuan = [];
   bool _isLoading = true;
+  String _statusFilter = 'SEMUA';
+
+  List<PengajuanDispenModel> get _daftarTersaring {
+    if (_statusFilter == 'SEMUA') return _daftarPengajuan;
+    return _daftarPengajuan
+        .where((p) => p.status.trim().toUpperCase() == _statusFilter)
+        .toList();
+  }
 
   @override
   void initState() {
@@ -292,20 +301,37 @@ class _AdminDispenPageState extends State<AdminDispenPage> {
           ? const Center(
               child: Text('Belum ada permohonan surat dispensasi masuk.'),
             )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: _daftarPengajuan.length,
-              itemBuilder: (_, index) {
-                final item = _daftarPengajuan[index];
-                return KartuPengajuanDispen(
-                  item: item,
-                  onCetakPdf: () => _prosesNomorDanCetakPdf(item),
-                  onUploadPdf: () => _uploadPdfTtd(item),
-                  onKirimWa: () => WaHelper.kirimDispen(item),
-                  onEdit: () => _editPengajuan(item),
-                  onHapus: () => _hapusPengajuan(item),
-                );
-              },
+          : Column(
+              children: [
+                FilterStatusDispen(
+                  semuaPengajuan: _daftarPengajuan,
+                  statusAktif: _statusFilter,
+                  onPilih: (status) => setState(() => _statusFilter = status),
+                ),
+                Expanded(
+                  child: _daftarTersaring.isEmpty
+                      ? Center(
+                          child: Text(
+                            'Tidak ada pengajuan berstatus $_statusFilter.',
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _daftarTersaring.length,
+                          itemBuilder: (_, index) {
+                            final item = _daftarTersaring[index];
+                            return KartuPengajuanDispen(
+                              item: item,
+                              onCetakPdf: () => _prosesNomorDanCetakPdf(item),
+                              onUploadPdf: () => _uploadPdfTtd(item),
+                              onKirimWa: () => WaHelper.kirimDispen(item),
+                              onEdit: () => _editPengajuan(item),
+                              onHapus: () => _hapusPengajuan(item),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
     );
   }

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://setia27.github.io/SUSPENSI_APP/sitemap.xml
