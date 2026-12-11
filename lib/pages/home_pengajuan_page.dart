@@ -314,7 +314,7 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                               decoration: InputDecoration(
                                 hintText: _masterSiswa.isEmpty
                                     ? 'Data siswa di tab dataSiswa belum diisi...'
-                                    : 'Ketik minimal 2 huruf nama siswa (misal: Reza, Adilla)...',
+                                    : 'Ketik minimal 2 huruf nama siswa (misal: Rahmi, Putri)...',
                                 prefixIcon: const Icon(Icons.person_search),
                                 suffixIcon: IconButton(
                                   icon: const Icon(Icons.clear),
