@@ -360,30 +360,6 @@ class _AdminDispenPageState extends State<AdminDispenPage> {
                           },
                         ),
                 ),
-
-                Expanded(
-                  child: _daftarTersaring.isEmpty
-                      ? Center(
-                          child: Text(
-                            'Tidak ada pengajuan berstatus $_statusFilter.',
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: _daftarTersaring.length,
-                          itemBuilder: (_, index) {
-                            final item = _daftarTersaring[index];
-                            return KartuPengajuanDispen(
-                              item: item,
-                              onCetakPdf: () => _prosesNomorDanCetakPdf(item),
-                              onUploadPdf: () => _uploadPdfTtd(item),
-                              onKirimWa: () => WaHelper.kirimDispen(item),
-                              onEdit: () => _editPengajuan(item),
-                              onHapus: () => _hapusPengajuan(item),
-                            );
-                          },
-                        ),
-                ),
               ],
             ),
     );
