@@ -51341,7 +51341,7 @@ $S:5}
 B.aBx.prototype={
 $4(a,b,c,d){var s,r=null,q=this.a
 q.w=b
-q=J.kc(q.d)?"Data siswa di tab dataSiswa belum diisi...":"Ketik minimal 2 huruf nama siswa (misal: Reza, Adilla)..."
+q=J.kc(q.d)?"Data siswa di tab dataSiswa belum diisi...":"Ketik minimal 2 huruf nama siswa (misal: Rahmi, Putri)..."
 s=B.ku(r,r,A.wn,r,r,new B.aBt(b),r,r,r)
 return B.hh(r,A.bt,!1,r,!0,A.a6,r,B.hQ(),b,r,r,r,r,r,2,B.ED(r,new B.i9(4,B.kf(10),A.jD),r,r,r,r,r,r,!0,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,q,r,r,r,r,r,r,r,r,r,!0,!0,!1,r,A.Wl,r,r,r,r,r,r,s,r,r,r,r,r),A.at,!0,r,!0,r,!1,c,A.bo,r,r,r,r,r,r,r,r,1,r,r,!1,"\u2022",r,r,r,r,r,!1,r,r,!1,r,!0,r,A.bN,r,r,r,r,r,r,r,r,r,r,r,r,!0,A.aM,r,A.c_,r,r,r,r)},
 $S:630}
