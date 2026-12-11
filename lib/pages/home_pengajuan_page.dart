@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../models/dispen_model.dart';
 import '../services/dispen_api_service.dart';
-import 'admin_dispen_page.dart';
+import '../widgets/dialog_login_admin.dart';
+import '../widgets/dialog_nomor_cetak.dart';
+import '../widgets/dialog_pengajuan_terkirim.dart';
+import '../widgets/tabel_peserta_terpilih.dart';
 
 class HomePengajuanPage extends StatefulWidget {
   const HomePengajuanPage({super.key});
@@ -44,6 +47,15 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
     _loadMasterSiswa();
   }
 
+  @override
+  void dispose() {
+    _tujuanCtrl.dispose();
+    _pukulCtrl.dispose();
+    _tempatCtrl.dispose();
+    _noHpCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadMasterSiswa() async {
     setState(() => _isLoadingMaster = true);
     try {
@@ -54,28 +66,9 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
           _isLoadingMaster = false;
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) setState(() => _isLoadingMaster = false);
     }
-  }
-
-  String _formatTanggalIndonesia(DateTime dt) {
-    const bulan = [
-      '',
-      'Januari',
-      'Februari',
-      'Maret',
-      'April',
-      'Mei',
-      'Juni',
-      'Juli',
-      'Agustus',
-      'September',
-      'Oktober',
-      'November',
-      'Desember',
-    ];
-    return '${dt.day} ${bulan[dt.month]} ${dt.year}';
   }
 
   String get _gabunganHari => _hariMulai == _hariSelesai
@@ -83,8 +76,8 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
       : '$_hariMulai s.d. $_hariSelesai';
 
   String get _gabunganTanggal {
-    final s1 = _formatTanggalIndonesia(_tglMulai);
-    final s2 = _formatTanggalIndonesia(_tglSelesai);
+    final s1 = DialogNomorCetak.formatTanggalIndonesia(_tglMulai);
+    final s2 = DialogNomorCetak.formatTanggalIndonesia(_tglSelesai);
     return s1 == s2 ? s1 : '$s1 s.d. $s2';
   }
 
@@ -126,50 +119,6 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
     }
   }
 
-  void _bukaDialogLoginAdmin() {
-    final passCtrl = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Login Admin Kesiswaan / TU'),
-        content: TextField(
-          controller: passCtrl,
-          obscureText: true,
-          decoration: const InputDecoration(
-            labelText: 'Password Admin',
-            border: OutlineInputBorder(),
-            prefixIcon: Icon(Icons.lock),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (passCtrl.text.trim() == 'admin123') {
-                Navigator.pop(ctx);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AdminDispenPage()),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Password Admin salah!'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              }
-            },
-            child: const Text('Masuk'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _kirimPengajuan() async {
     if (_siswaTerpilih.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -208,67 +157,15 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
 
     if (!mounted) return;
     if (res['status'] == 'success') {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                'assets/images/logo_lebah.gif',
-                width: 85,
-                height: 85,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.check_circle,
-                  color: Colors.green,
-                  size: 64,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.check_circle, color: Colors.green, size: 22),
-                  SizedBox(width: 6),
-                  Text(
-                    'Pengajuan Terkirim',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          content: const Text(
-            'Permohonan Surat Dispensasi Anda telah masuk ke antrean Admin. File PDF bertanda tangan akan dikirimkan ke nomor WhatsApp yang Anda cantumkan.',
-            textAlign: TextAlign.center,
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                setState(() {
-                  _siswaTerpilih.clear();
-                  _tujuanCtrl.clear();
-                  _tempatCtrl.clear();
-                });
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1D4ED8),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 12,
-                ),
-              ),
-              child: const Text('Selesai'),
-            ),
-          ],
-        ),
+      DialogPengajuanTerkirim.show(
+        context,
+        onSelesai: () {
+          setState(() {
+            _siswaTerpilih.clear();
+            _tujuanCtrl.clear();
+            _tempatCtrl.clear();
+          });
+        },
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -326,12 +223,11 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
             ),
           ],
         ),
-
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: ElevatedButton.icon(
-              onPressed: _bukaDialogLoginAdmin,
+              onPressed: () => DialogLoginAdmin.show(context),
               icon: const Icon(Icons.admin_panel_settings, size: 18),
               label: const Text('Login Admin'),
               style: ElevatedButton.styleFrom(
@@ -371,8 +267,6 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                       style: TextStyle(fontSize: 13, color: Colors.black54),
                     ),
                     const Divider(height: 24),
-
-                    // 1. PENCARIAN NAMA SISWA (AUTOCOMPLETE)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -398,7 +292,6 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                       optionsBuilder: (TextEditingValue textValue) {
                         final q = textValue.text.trim().toLowerCase();
                         if (q.isEmpty) return Iterable<SiswaModel>.empty();
-
                         return _masterSiswa.where(
                           (s) =>
                               s.nama.toLowerCase().contains(q) ||
@@ -408,7 +301,6 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                       },
                       onSelected: (SiswaModel pilihan) {
                         _tambahSiswaKeList(pilihan);
-                        // Langsung kosongkan kolom pencarian setelah dipilih
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           _searchSiswaCtrl?.clear();
                         });
@@ -422,7 +314,7 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                               decoration: InputDecoration(
                                 hintText: _masterSiswa.isEmpty
                                     ? 'Data siswa di tab dataSiswa belum diisi...'
-                                    : 'Ketik minimal 2 huruf nama siswa (misal: Rahmi, Adilla)...',
+                                    : 'Ketik minimal 2 huruf nama siswa (misal: Reza, Adilla)...',
                                 prefixIcon: const Icon(Icons.person_search),
                                 suffixIcon: IconButton(
                                   icon: const Icon(Icons.clear),
@@ -435,62 +327,15 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                             );
                           },
                     ),
-
-                    const SizedBox(height: 12),
-                    // TABEL PESERTA TERPILIH
-                    if (_siswaTerpilih.isNotEmpty)
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: DataTable(
-                            headingRowColor: WidgetStateProperty.all(
-                              const Color(0xFFEFF6FF),
-                            ),
-                            columns: const [
-                              DataColumn(label: Text('No')),
-                              DataColumn(label: Text('Nama Siswa')),
-                              DataColumn(label: Text('NISN / NIS')),
-                              DataColumn(label: Text('Kelas')),
-                              DataColumn(label: Text('Hapus')),
-                            ],
-                            rows: List.generate(_siswaTerpilih.length, (i) {
-                              final s = _siswaTerpilih[i];
-                              return DataRow(
-                                cells: [
-                                  DataCell(Text('${i + 1}')),
-                                  DataCell(
-                                    Text(
-                                      s.nama,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  DataCell(Text('${s.nisn} / ${s.nis}')),
-                                  DataCell(Text(s.kelas)),
-                                  DataCell(
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.delete_outline,
-                                        color: Colors.red,
-                                      ),
-                                      onPressed: () => setState(
-                                        () => _siswaTerpilih.removeAt(i),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }),
-                          ),
-                        ),
+                    if (_siswaTerpilih.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      TabelPesertaTerpilih(
+                        daftarSiswa: _siswaTerpilih,
+                        onHapus: (i) =>
+                            setState(() => _siswaTerpilih.removeAt(i)),
                       ),
+                    ],
                     const SizedBox(height: 20),
-                    // 2. DETAIL KEGIATAN
                     const Text(
                       '2. Rincian Kegiatan & Kontak Pemohon',
                       style: TextStyle(
@@ -509,7 +354,6 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // PILIH RENTANG TANGGAL & HARI
                     OutlinedButton.icon(
                       onPressed: _pilihRentangTanggal,
                       icon: const Icon(Icons.date_range),
@@ -606,7 +450,6 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                       ),
                     ),
                     const SizedBox(height: 22),
-                    // TOMBOL KIRIM PENGAJUAN
                     SizedBox(
                       height: 48,
                       child: ElevatedButton.icon(
