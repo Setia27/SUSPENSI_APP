@@ -22,12 +22,36 @@ class _AdminDispenPageState extends State<AdminDispenPage> {
   List<PengajuanDispenModel> _daftarPengajuan = [];
   bool _isLoading = true;
   String _statusFilter = 'SEMUA';
+  final _searchCtrl = TextEditingController();
+  String _kataKunci = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   List<PengajuanDispenModel> get _daftarTersaring {
-    if (_statusFilter == 'SEMUA') return _daftarPengajuan;
-    return _daftarPengajuan
-        .where((p) => p.status.trim().toUpperCase() == _statusFilter)
-        .toList();
+    final q = _kataKunci.trim().toLowerCase();
+    return _daftarPengajuan.where((p) {
+      final cocokStatus =
+          _statusFilter == 'SEMUA' ||
+          p.status.trim().toUpperCase() == _statusFilter;
+      if (!cocokStatus) return false;
+      if (q.isEmpty) return true;
+
+      final cocokSiswa = p.daftarSiswa.any(
+        (s) =>
+            s.nama.toLowerCase().contains(q) ||
+            s.kelas.toLowerCase().contains(q) ||
+            s.nisn.toLowerCase().contains(q),
+      );
+      return cocokSiswa ||
+          p.tujuanKegiatan.toLowerCase().contains(q) ||
+          p.nomorSurat.toLowerCase().contains(q) ||
+          p.noHp.toLowerCase().contains(q) ||
+          p.tempat.toLowerCase().contains(q);
+    }).toList();
   }
 
   @override
@@ -307,7 +331,36 @@ class _AdminDispenPageState extends State<AdminDispenPage> {
                   semuaPengajuan: _daftarPengajuan,
                   statusAktif: _statusFilter,
                   onPilih: (status) => setState(() => _statusFilter = status),
+                  searchController: _searchCtrl,
+                  kataKunci: _kataKunci,
+                  onCariBerubah: (val) => setState(() => _kataKunci = val),
                 ),
+                Expanded(
+                  child: _daftarTersaring.isEmpty
+                      ? Center(
+                          child: Text(
+                            _kataKunci.trim().isEmpty
+                                ? 'Tidak ada pengajuan berstatus $_statusFilter.'
+                                : 'Tidak ditemukan hasil untuk "$_kataKunci".',
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _daftarTersaring.length,
+                          itemBuilder: (_, index) {
+                            final item = _daftarTersaring[index];
+                            return KartuPengajuanDispen(
+                              item: item,
+                              onCetakPdf: () => _prosesNomorDanCetakPdf(item),
+                              onUploadPdf: () => _uploadPdfTtd(item),
+                              onKirimWa: () => WaHelper.kirimDispen(item),
+                              onEdit: () => _editPengajuan(item),
+                              onHapus: () => _hapusPengajuan(item),
+                            );
+                          },
+                        ),
+                ),
+
                 Expanded(
                   child: _daftarTersaring.isEmpty
                       ? Center(
