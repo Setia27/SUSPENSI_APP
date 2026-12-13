@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:url_launcher/url_launcher.dart';
 import '../models/dispen_model.dart';
 import '../services/pdf/pdf_dispen_formatter.dart';
@@ -26,7 +27,25 @@ class WaHelper {
         '• *Unduh Berkas PDF:* $link\n\n'
         'Terima kasih.';
 
-    final waUrl = Uri.https('wa.me', '/$hp', {'text': pesan});
-    await launchUrl(waUrl, mode: LaunchMode.externalApplication);
+    if (kIsWeb) {
+      // JIKA DIBUKA DI WEB (Browser Laptop / Browser HP):
+      // Menggunakan tab khusus 'tab_wa_sekolah' agar tidak menumpuk banyak tab baru
+      final webWaUrl = Uri.https('https://whatsapp.com', '/send', {
+        'phone': hp,
+        'text': pesan,
+      });
+      await launchUrl(
+        webWaUrl,
+        webOnlyWindowName: 'tab_wa_sekolah',
+      );
+    } else {
+      // JIKA DIBUKA DI APLIKASI HP (Android / iOS):
+      // Langsung membuka aplikasi WhatsApp yang terinstal di HP
+      final mobileWaUrl = Uri.https('wa.me', '/$hp', {'text': pesan});
+      await launchUrl(
+        mobileWaUrl,
+        mode: LaunchMode.externalApplication,
+      );
+    }
   }
 }

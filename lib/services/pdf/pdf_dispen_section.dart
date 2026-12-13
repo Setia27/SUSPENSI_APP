@@ -9,7 +9,7 @@ class PdfDispenSections {
           crossAxisAlignment: pw.CrossAxisAlignment.center,
           children: [
             if (logoJabar != null) ...[
-              pw.Image(logoJabar, width: 62, height: 68),
+              pw.Image(logoJabar, width: 82, height: 88),
               pw.SizedBox(width: 12),
             ],
             pw.Expanded(
@@ -18,44 +18,44 @@ class PdfDispenSections {
                   pw.Text(
                     'PEMERINTAH DAERAH PROVINSI JAWA BARAT',
                     style: pw.TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       fontWeight: pw.FontWeight.bold,
                     ),
                   ),
                   pw.Text(
                     'DINAS PENDIDIKAN',
                     style: pw.TextStyle(
-                      fontSize: 12,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                  ),
-                  pw.Text(
-                    'CABANG DINAS PENDIDIKAN WILAYAH VI',
-                    style: pw.TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                  ),
-                  pw.Text(
-                    'SMA NEGERI 1 LEMBANG',
-                    style: pw.TextStyle(
                       fontSize: 14,
                       fontWeight: pw.FontWeight.bold,
                     ),
                   ),
+
+                  pw.Text(
+                    'SMA NEGERI 1 LEMBANG',
+                    style: pw.TextStyle(
+                      fontSize: 18,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+                  pw.Text(
+                    'Website: www.sman1lembang.sch.id  E-mail: smansatulembang@gmail.com',
+                    style: const pw.TextStyle(
+                      fontSize: 11,
+                      color: PdfColors.blue,
+                    ),
+                  ),
                   pw.Text(
                     'Jalan Maribaya Nomor 68 Telepon (022) 2786978 Lembang - 40391',
-                    style: const pw.TextStyle(fontSize: 9.5),
+                    style: const pw.TextStyle(fontSize: 11),
                   ),
-                  pw.Text(
-                    'Website: www.sman1lembang.sch.id  E-mail: sman1_lembang@yahoo.co.id',
-                    style: const pw.TextStyle(fontSize: 9.5),
-                  ),
+                  
                 ],
               ),
             ),
           ],
         ),
+        pw.SizedBox(height: 1.5),
+        pw.Container(height: 0.8, color: PdfColors.black),
         pw.SizedBox(height: 6),
         pw.Container(height: 2.2, color: PdfColors.black),
         pw.SizedBox(height: 1.5),
@@ -132,7 +132,7 @@ class PdfDispenSections {
     return pw.Align(
       alignment: pw.Alignment.centerRight,
       child: pw.SizedBox(
-        width: 265,
+        width: 245,
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
@@ -159,7 +159,7 @@ class PdfDispenSections {
                   crossAxisAlignment: pw.CrossAxisAlignment.center,
                   children: [
                     if (logoBsre != null) ...[
-                      pw.Image(logoBsre, width: 44, height: 44),
+                      pw.Image(logoBsre, width: 62, height: 62),
                       pw.SizedBox(width: 12),
                     ],
                     pw.Expanded(
@@ -177,7 +177,7 @@ class PdfDispenSections {
                           ),
                           pw.SizedBox(height: 14),
                           pw.Text(
-                            'ANI KAROLINA, S.Pd., M.Pd.',
+                            'Ani Karolina, S.Pd., M.Pd.',
                             style: tteStyle,
                           ),
                           pw.SizedBox(height: 1.5),
@@ -191,7 +191,7 @@ class PdfDispenSections {
             else ...[
               pw.SizedBox(height: 46),
               pw.Text(
-                'ANI KAROLINA, S.Pd., M.Pd.',
+                'Ani Karolina, S.Pd., M.Pd.',
                 style: pw.TextStyle(
                   fontSize: 11.5,
                   fontWeight: pw.FontWeight.normal,
