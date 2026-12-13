@@ -51391,7 +51391,7 @@ B.ami.prototype={
 $1(a0){var s,r,q,p,o,n,m,l,k,j,i,h,g,f=this,e=null,d="Terlampir",c=f.a,b=t.n_,a=B.b([],b)
 if(c!=null)A.n.X(a,B.b([B.aRF(c,88,82),new B.df(12,e,e)],b))
 a.push(B.aLm(B.wK(B.b([B.ea("PEMERINTAH DAERAH PROVINSI JAWA BARAT",B.kW(e,e,e,e,e,e,e,e,e,A.cj,e,e,14,e,A.cG,e,!0,e,e,e,e),e),B.ea("DINAS PENDIDIKAN",B.kW(e,e,e,e,e,e,e,e,e,A.cj,e,e,14,e,A.cG,e,!0,e,e,e,e),e),B.ea("SMA NEGERI 1 LEMBANG",B.kW(e,e,e,e,e,e,e,e,e,A.cj,e,e,18,e,A.cG,e,!0,e,e,e,e),e),B.ea("Website: www.sman1lembang.sch.id  E-mail: smansatulembang@gmail.com",A.aZ1,e),B.ea("Jalan Maribaya Nomor 68 Telepon (022) 2786978 Lembang - 40391",A.Nw,e)],b),A.i2)))
-c=B.wK(B.b([B.aMF(a,A.i2),new B.df(e,1.5,e),B.a9Y(e,A.f2,e,0.8,e),new B.df(e,6,e),B.a9Y(e,A.f2,e,2.2,e),new B.df(e,1.5,e),B.a9Y(e,A.f2,e,0.8,e)],b),A.i2)
+c=B.wK(B.b([B.aMF(a,A.i2),new B.df(e,6,e),B.a9Y(e,A.f2,e,0.8,e),new B.df(e,1.5,e),B.a9Y(e,A.f2,e,2.2,e),new B.df(e,1.5,e),B.a9Y(e,A.f2,e,0.8,e)],b),A.i2)
 a=B.aQ9(B.wK(B.b([B.ea("SURAT DISPENSASI",B.kW(e,e,A.aVf,e,e,e,e,e,e,A.cj,e,e,13,e,A.cG,e,!0,e,e,e,e),e),new B.df(e,2,e),B.ea("Nomor: "+f.b,A.hs,e)],b),A.i2))
 s=f.c
 r=B.ea("Berdasarkan surat Permohonan Dispensasi tanggal "+s+" perihal Permohonan Dispensasi, untuk itu saya:",A.t8,A.Nh)
