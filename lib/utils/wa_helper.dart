@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:url_launcher/url_launcher.dart';
+
 import '../models/dispen_model.dart';
 import '../services/pdf/pdf_dispen_formatter.dart';
 
@@ -11,9 +12,18 @@ class WaHelper {
     return digits;
   }
 
-  static Future<void> kirimDispen(PengajuanDispenModel item) async {
+  // Mengembalikan null jika berhasil, atau pesan error (String) jika gagal
+  static Future<String?> kirimDispen(PengajuanDispenModel item) async {
     final hp = normalizeId(item.noHp);
-    final tgl = PdfDispenFormatter.bersihkanFormatTanggal(item.tanggalPelaksanaan);
+
+    // Validasi: Nomor kosong atau terlalu pendek (minimal 10 digit setelah format 62)
+    if (hp.isEmpty || hp.length < 10 || !hp.startsWith('62')) {
+      return 'Nomor WhatsApp siswa kosong atau formatnya tidak valid (${item.noHp}).';
+    }
+
+    final tgl = PdfDispenFormatter.bersihkanFormatTanggal(
+      item.tanggalPelaksanaan,
+    );
     final link = item.linkPdfTtd.isNotEmpty
         ? item.linkPdfTtd
         : '(Silakan ambil berkas fisik di TU)';
@@ -27,25 +37,29 @@ class WaHelper {
         '• *Unduh Berkas PDF:* $link\n\n'
         'Terima kasih.';
 
-    if (kIsWeb) {
-      // JIKA DIBUKA DI WEB (Browser Laptop / Browser HP):
-      // Menggunakan tab khusus 'tab_wa_sekolah' agar tidak menumpuk banyak tab baru
-      final webWaUrl = Uri.https('https://whatsapp.com', '/send', {
-        'phone': hp,
-        'text': pesan,
-      });
-      await launchUrl(
-        webWaUrl,
-        webOnlyWindowName: 'tab_wa_sekolah',
-      );
-    } else {
-      // JIKA DIBUKA DI APLIKASI HP (Android / iOS):
-      // Langsung membuka aplikasi WhatsApp yang terinstal di HP
-      final mobileWaUrl = Uri.https('wa.me', '/$hp', {'text': pesan});
-      await launchUrl(
-        mobileWaUrl,
-        mode: LaunchMode.externalApplication,
-      );
+    try {
+      if (kIsWeb) {
+        final webWaUrl = Uri.https('api.whatsapp.com', '/send', {
+          'phone': hp,
+          'text': pesan,
+        });
+
+        final launched = await launchUrl(
+          webWaUrl,
+          webOnlyWindowName: 'tab_wa_sekolah',
+        );
+        if (!launched) return 'Gagal membuka tab WhatsApp di browser.';
+      } else {
+        final mobileWaUrl = Uri.https('wa.me', '/$hp', {'text': pesan});
+        final launched = await launchUrl(
+          mobileWaUrl,
+          mode: LaunchMode.externalApplication,
+        );
+        if (!launched) return 'Aplikasi WhatsApp tidak ditemukan di perangkat.';
+      }
+      return null; // Sukses
+    } catch (e) {
+      return 'Terjadi kesalahan saat membuka WhatsApp: $e';
     }
   }
 }

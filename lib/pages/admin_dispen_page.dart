@@ -62,16 +62,36 @@ class _AdminDispenPageState extends State<AdminDispenPage> {
 
   Future<void> _fetchData() async {
     setState(() => _isLoading = true);
+
+    bool dialogTerbuka = false;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _isLoading) {
+        dialogTerbuka = true;
+        LebahLoadingDialog.show(
+          context,
+          title: 'Memuat Data Pengajuan...',
+          subtitle: 'Mengambil daftar surat dispensasi dari Spreadsheet...',
+        );
+      }
+    });
+
     try {
       final res = await DispenApiService.fetchAllData();
       if (mounted) {
         setState(() {
           _daftarPengajuan = res.pengajuan;
-          _isLoading = false;
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+      // Biarkan tetap aman jika gagal mengambil data
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        if (dialogTerbuka) {
+          LebahLoadingDialog.hide(context);
+        }
+      }
     }
   }
 
@@ -353,7 +373,22 @@ class _AdminDispenPageState extends State<AdminDispenPage> {
                               item: item,
                               onCetakPdf: () => _prosesNomorDanCetakPdf(item),
                               onUploadPdf: () => _uploadPdfTtd(item),
-                              onKirimWa: () => WaHelper.kirimDispen(item),
+                              onKirimWa: () async {
+                                final errorMsg = await WaHelper.kirimDispen(
+                                  item,
+                                );
+
+                                if (errorMsg != null && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(errorMsg),
+                                      backgroundColor: Colors.red.shade700,
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                }
+                              },
+
                               onEdit: () => _editPengajuan(item),
                               onHapus: () => _hapusPengajuan(item),
                             );

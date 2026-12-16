@@ -6,6 +6,7 @@ import '../widgets/dialog_login_admin.dart';
 import '../widgets/dialog_nomor_cetak.dart';
 import '../widgets/dialog_pengajuan_terkirim.dart';
 import '../widgets/tabel_peserta_terpilih.dart';
+import '../widgets/lebah_loading_dialog.dart';
 
 class HomePengajuanPage extends StatefulWidget {
   const HomePengajuanPage({super.key});
@@ -58,16 +59,37 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
 
   Future<void> _loadMasterSiswa() async {
     setState(() => _isLoadingMaster = true);
+
+    bool dialogTerbuka = false;
+
+    // Tampilkan dialog setelah frame pertama selesai dirender
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _isLoadingMaster) {
+        dialogTerbuka = true;
+        LebahLoadingDialog.show(
+          context,
+          title: 'Memuat Data Siswa...',
+          subtitle: 'Menyiapkan daftar nama siswa dari server',
+        );
+      }
+    });
+
     try {
       final res = await DispenApiService.fetchAllData();
       if (mounted) {
         setState(() {
           _masterSiswa = res.siswa;
-          _isLoadingMaster = false;
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _isLoadingMaster = false);
+      // Opsional: Anda bisa menambahkan pesan error SnackBar di sini jika gagal
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingMaster = false);
+        if (dialogTerbuka) {
+          LebahLoadingDialog.hide(context);
+        }
+      }
     }
   }
 
@@ -278,10 +300,31 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
                           ),
                         ),
                         if (_isLoadingMaster)
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                'assets/images/logo_lebah.gif',
+                                width: 26,
+                                height: 26,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) => const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Text(
+                                'Memuat siswa...',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ],
                           ),
                       ],
                     ),
