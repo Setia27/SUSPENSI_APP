@@ -117,4 +117,15 @@ class DispenApiService {
   static Future<Map<String, dynamic>> hapusPengajuan(String idPengajuan) {
     return _postJson({'action': 'hapus_pengajuan', 'idPengajuan': idPengajuan});
   }
+
+  static Future<Map<String, dynamic>> updateStatus({
+    required String idPengajuan,
+    required String status,
+  }) {
+    return _postJson({
+      'action': 'update_status',
+      'idPengajuan': idPengajuan,
+      'status': status,
+    });
+  }
 }

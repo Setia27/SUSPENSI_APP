@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/dispen_model.dart';
 import '../services/pdf/pdf_dispen_formatter.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 class KartuPengajuanDispen extends StatelessWidget {
   final PengajuanDispenModel item;
   final VoidCallback onCetakPdf;
@@ -125,7 +127,7 @@ class KartuPengajuanDispen extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined, size: 17),
                   label: const Text('Edit'),
                 ),
-                
+
                 OutlinedButton.icon(
                   onPressed: onHapus,
                   icon: const Icon(
@@ -141,6 +143,38 @@ class KartuPengajuanDispen extends StatelessWidget {
                     side: const BorderSide(color: Colors.red),
                   ),
                 ),
+                // Tambahkan tombol ini di dalam Wrap / Row deretan tombol aksi Anda:
+                if (item.linkPdfTtd.isNotEmpty)
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final uri = Uri.tryParse(item.linkPdfTtd);
+                      if (uri != null) {
+                        await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
+                      } else if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Tautan PDF tidak valid.'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.picture_as_pdf,
+                      size: 17,
+                      color: Colors.deepPurple,
+                    ),
+                    label: const Text(
+                      'Lihat PDF',
+                      style: TextStyle(color: Colors.deepPurple),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.deepPurple),
+                    ),
+                  ),
               ],
             ),
           ],

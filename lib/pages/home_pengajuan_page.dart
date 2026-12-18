@@ -7,6 +7,7 @@ import '../widgets/dialog_nomor_cetak.dart';
 import '../widgets/dialog_pengajuan_terkirim.dart';
 import '../widgets/tabel_peserta_terpilih.dart';
 import '../widgets/lebah_loading_dialog.dart';
+import '../utils/date_picker_helper.dart';
 
 class HomePengajuanPage extends StatefulWidget {
   const HomePengajuanPage({super.key});
@@ -125,11 +126,9 @@ class _HomePengajuanPageState extends State<HomePengajuanPage> {
   }
 
   Future<void> _pilihRentangTanggal() async {
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2025),
-      lastDate: DateTime(2030),
-      initialDateRange: DateTimeRange(start: _tglMulai, end: _tglSelesai),
+    final picked = await DatePickerHelper.pilihRentangTanggal(
+      context,
+      initialRange: DateTimeRange(start: _tglMulai, end: _tglSelesai),
     );
     if (picked != null) {
       setState(() {

@@ -374,18 +374,48 @@ class _AdminDispenPageState extends State<AdminDispenPage> {
                               onCetakPdf: () => _prosesNomorDanCetakPdf(item),
                               onUploadPdf: () => _uploadPdfTtd(item),
                               onKirimWa: () async {
+                                // 1. Buka WhatsApp dan kirim pesan
                                 final errorMsg = await WaHelper.kirimDispen(
                                   item,
                                 );
 
-                                if (errorMsg != null && context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(errorMsg),
-                                      backgroundColor: Colors.red.shade700,
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
+                                if (errorMsg != null) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(errorMsg),
+                                        backgroundColor: Colors.red.shade700,
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  }
+                                  return;
+                                }
+
+                                // 2. Jika PDF sudah diunggah dan status belum SELESAI, ubah status ke SELESAI
+                                if (item.linkPdfTtd.isNotEmpty &&
+                                    item.status != 'SELESAI') {
+                                  if (!context.mounted) return;
+                                  LebahLoadingDialog.show(
+                                    context,
+                                    title: 'Memperbarui Status...',
+                                    subtitle: 'Menandai pengajuan ini sebagai SELESAI',
                                   );
+
+                                  try {
+                                    // Panggil fungsi update status di DispenApiService Anda
+                                    await DispenApiService.updateStatus(
+                                      idPengajuan: item.idPengajuan,
+                                      status: 'SELESAI',
+                                    );
+                                    await _fetchData(); // Muat ulang data terbaru agar badge berubah hijau (SELESAI)
+                                  } catch (_) {
+                                    // Tetap aman jika gagal update status
+                                  } finally {
+                                    if (context.mounted) {
+                                      LebahLoadingDialog.hide(context);
+                                    }
+                                  }
                                 }
                               },
 

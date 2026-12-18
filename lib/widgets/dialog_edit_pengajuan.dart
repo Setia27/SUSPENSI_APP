@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../models/dispen_model.dart';
 import '../services/pdf/pdf_dispen_formatter.dart';
+import '../utils/date_picker_helper.dart';
 
 class HasilEditPengajuan {
   final String noHp;
@@ -72,14 +74,69 @@ class DialogEditPengajuan {
                       Expanded(
                         child: TextField(
                           controller: tglCtrl,
+                          readOnly: true,
                           decoration: const InputDecoration(
                             labelText: 'Tanggal',
                             border: OutlineInputBorder(),
+                            suffixIcon: Icon(Icons.calendar_month),
                           ),
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final picked =
+                                await DatePickerHelper.pilihRentangTanggal(
+                              ctx,
+                              initialRange: DateTimeRange(start: now, end: now),
+                            );
+
+                            if (picked != null) {
+                              const daftarHari = [
+                                'Senin',
+                                'Selasa',
+                                'Rabu',
+                                'Kamis',
+                                'Jumat',
+                                'Sabtu',
+                                'Minggu',
+                              ];
+                              const daftarBulan = [
+                                '',
+                                'Januari',
+                                'Februari',
+                                'Maret',
+                                'April',
+                                'Mei',
+                                'Juni',
+                                'Juli',
+                                'Agustus',
+                                'September',
+                                'Oktober',
+                                'November',
+                                'Desember',
+                              ];
+
+                              String formatIndo(DateTime d) =>
+                                  '${d.day} ${daftarBulan[d.month]} ${d.year}';
+
+                              final hariMulai =
+                                  daftarHari[picked.start.weekday - 1];
+                              final hariSelesai =
+                                  daftarHari[picked.end.weekday - 1];
+
+                              setDlg(() {
+                                hariCtrl.text = (picked.start == picked.end)
+                                    ? hariMulai
+                                    : '$hariMulai s.d. $hariSelesai';
+
+                                tglCtrl.text = (picked.start == picked.end)
+                                    ? formatIndo(picked.start)
+                                    : '${formatIndo(picked.start)} s.d. ${formatIndo(picked.end)}';
+                              });
+                            }
+                          },
                         ),
                       ),
-                    ],
-                  ),
+                    ], // <-- Penutup children Row yang tadi terhapus
+                  ), // <-- Penutup Row yang tadi terhapus
                   const SizedBox(height: 10),
                   Row(
                     children: [
@@ -152,7 +209,9 @@ class DialogEditPengajuan {
                     noHpCtrl.text.trim().isEmpty) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
                     const SnackBar(
-                      content: Text('Tujuan, tempat, dan nomor WA wajib diisi.'),
+                      content: Text(
+                        'Tujuan, tempat, dan nomor WA wajib diisi.',
+                      ),
                       backgroundColor: Colors.orange,
                     ),
                   );
